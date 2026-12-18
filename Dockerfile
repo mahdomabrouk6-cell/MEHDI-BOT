@@ -18,7 +18,7 @@ RUN npm install --omit=dev --no-audit --no-fund
 RUN npm install -g pm2 qrcode-terminal
 
 COPY . .
-
+RUN ln -s /app/config.js /config.js
 EXPOSE 3000
 
 CMD ["npm", "start"]
