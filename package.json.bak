@@ -4,7 +4,7 @@
   "description": "9oraydis-bot, a Multi Device Whatsapp Bot to Enhance Whatsapp Communication Experience",
   "main": "./index.js",
   "type": "commonjs",
-  "--engines": {
+  "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
@@ -41,7 +41,7 @@
     "fs": "^0.0.1-security",
     "fs-extra": "^11.1.0",
     "sharp":"0.32.6", 
-    "@whiskeysockets/baileys":"7.0.0-rc.9",
+    "@whiskeysockets/baileys":"^7.2.4",
     "gifted-dls": "*",
     "git": "0.1.5",
     "isolated-vm": "^5.0.3",
