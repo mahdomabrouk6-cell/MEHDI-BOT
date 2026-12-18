@@ -18,9 +18,9 @@
 
 <img src="https://komarev.com/ghpvc/?username=JawadYT36&label=Profile+Views&color=ff00ff&style=flat-square" />
 <img src="https://img.shields.io/github/stars/JawadYT36/JAWAD-MD?color=ff00ff&style=flat-square" />
-<img src="https://img.shields.io/github/forks/JawadYT36/JAWAD-MD?color=ff00ff&style=flat-square" />
-<img src="https://img.shields.io/github/repo-size/JawadYT36/JAWAD-MD?color=ff00ff&style=flat-square" />
-<img src="https://img.shields.io/github/last-commit/JawadYT36/JAWAD-MD?color=ff00ff&style=flat-square" />
+<img src="https://img.shields.io/github/forks/mehdiYT36/9ORAYDIS-BOT?color=ff00ff&style=flat-square" />
+<img src="https://img.shields.io/github/repo-size/mehdiYT36/9oraydis-bot?color=ff00ff&style=flat-square" />
+<img src="https://img.shields.io/github/last-commit/mehdiYT36/9oraydis-bot?color=ff00ff&style=flat-square" />
 
 </div>
 
@@ -106,7 +106,7 @@
 <div align="center">
   <table>
     <tr>
-      <td><a href="https://dashboard.heroku.com/new?template=https://github.com/JawadTechXD/JAWAD-MD" target="_blank"><img src="https://img.shields.io/badge/Heroku-430098?style=for-the-badge&logo=heroku&logoColor=white&labelColor=000000&color=00ffff"/></a></td>
+      <td><a href="https://dashboard.heroku.com/new?template=https://github.com/JawadTechXD/mehdi-MD" target="_blank"><img src="https://img.shields.io/badge/Heroku-430098?style=for-the-badge&logo=heroku&logoColor=white&labelColor=000000&color=00ffff"/></a></td>
       <td><a href="https://talkdrove.com" target="_blank"><img src="https://img.shields.io/badge/TalkDrove-6971FF?style=for-the-badge&logo=github&logoColor=white&labelColor=000000"/></a></td>
     </tr>
     <tr>
