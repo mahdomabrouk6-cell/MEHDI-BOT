@@ -180,8 +180,14 @@ async function startBot() {
       switch (command) {
         case "menu":
         case "help": {
-          const p = runtimePrefix;
-          await reply(
+        const p = runtimePrefix;
+
+  await sock.sendMessage(from, {
+    image: { url: "https://ibb.co/4gJd585v" },
+    caption: "🤖 MEHDI-BOT"
+  }, { quoted: msg });
+
+  await reply(
 `🤖 *${botName}* (Mode: ${botMode})
 Prefix: *${p}* | Uptime: *${formatUptime(Date.now() - START_TIME)}*
 
