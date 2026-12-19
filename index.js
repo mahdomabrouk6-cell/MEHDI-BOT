@@ -17,6 +17,8 @@ let runtimePrefix = config.PREFIX || ".";
 let botMode = (config.WORKTYPE || config.MODE || "public").toLowerCase();
 let pairingRequested = false;
 
+const linkRegex =
+  /(https?:\/\/|www\.|chat\.whatsapp\.com\/|wa\.me\/|t\.me\/|discord\.gg\/)/i;
 function formatUptime(ms) {
   const sec = Math.floor(ms / 1000);
   const d = Math.floor(sec / 86400);
@@ -145,10 +147,56 @@ async function startBot() {
     const owners = getOwnerNumbers();
     const isOwner = msg.key.fromMe || owners.includes(senderNum);
 
-    const body = getTextFromMsg(msg).trim();
-    if (!body.startsWith(runtimePrefix)) return;
+   const body = getTextFromMsg(msg).trim();
 
-    if (botMode === "self" && !isOwner) return;
+let metadata = null;
+let isAdmin = false;
+let isBotAdmin = false;
+
+if (isGroup) {
+  metadata = await sock.groupMetadata(from).catch(() => null);
+
+  const participants = metadata?.participants || [];
+  const botNum = normalizeNumber(sock.user.id.split(":")[0]);
+
+  const adminNums = participants
+    .filter(p => p.admin === "admin" || p.admin === "superadmin")
+    .map(p => normalizeNumber(p.id.split("@")[0]));
+
+  isAdmin = isOwner || adminNums.includes(senderNum);
+  isBotAdmin = adminNums.includes(botNum);
+}
+
+// GLOBAL ANTI-LINK
+if (isGroup && !msg.key.fromMe && linkRegex.test(body)) {
+  try {
+    const sender = msg.key.participant || senderJid;
+    const senderNumCheck = normalizeNumber(sender.split("@")[0]);
+
+    const senderIsAdmin = (metadata?.participants || []).some(p =>
+      normalizeNumber(p.id.split("@")[0]) === senderNumCheck &&
+      (p.admin === "admin" || p.admin === "superadmin")
+    );
+
+    if (!senderIsAdmin && isBotAdmin) {
+      await sock.sendMessage(from, { delete: msg.key });
+
+      await sock.sendMessage(from, {
+        text: `🚫 @${sender.split("@")[0]}\nممنوع إرسال الروابط!`,
+        mentions: [sender]
+      });
+    } else if (!senderIsAdmin && !isBotAdmin) {
+      console.log("⚠️ البوت ليس Admin ولا يستطيع حذف الرابط.");
+    }
+
+  } catch (err) {
+    console.error("Anti-Link Error:", err);
+  }
+}
+
+if (!body.startsWith(runtimePrefix)) return;
+
+if (botMode === "self" && !isOwner) return; 
 
     const withoutPrefix = body.slice(runtimePrefix.length).trim();
     const [rawCmd, ...args] = withoutPrefix.split(/\s+/);
