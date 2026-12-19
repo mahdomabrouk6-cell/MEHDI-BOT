@@ -31,14 +31,17 @@ function normalizeNumber(val = "") {
 }
 
 function getOwnerNumbers() {
-  const fromConfig = Array.isArray(config.owner?.numbers) ? config.owner.numbers : [];
-  const fromEnv = (process.env.OWNER_NUMBER || config.OWNER_NUMBER || "")
+  const fromEnv = (process.env.OWNER_NUMBER || "")
     .split(",")
     .map(normalizeNumber)
-    .filter(Boolean);
-  return [...new Set([...fromConfig.map(normalizeNumber), ...fromEnv])];
+    .filter((n) => n.length >= 8);
+  if (fromEnv.length > 0) {
+    return [...new Set(fromEnv)];
+  }
+  const fromConfig = Array.isArray(config.owner?.numbers) ? config.owner.numbers : [];
+  const fromConfigEnv = normalizeNumber(config.OWNER_NUMBER || "");
+  return [...new Set([...fromConfig.map(normalizeNumber), fromConfigEnv].filter((n) => n.length >= 8))];
 }
-
 function getTextFromMsg(msg) {
   const m = msg.message || {};
   return (
