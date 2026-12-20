@@ -235,7 +235,7 @@ if (botMode === "self" && !isOwner) return;
         const p = runtimePrefix;
 
   await sock.sendMessage(from, {
-    image: { url: "https://ibb.co/4gJd585v" },
+    image: { url: "https://raw.githubusercontent.com/mahdomabrouk6-cell/MEHDI-BOT/refs/heads/main/IMG-20260604-WA0227.jpg" },
     caption: "🤖 MEHDI-BOT"
   }, { quoted: msg });
 
