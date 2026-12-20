@@ -13,6 +13,8 @@ const config = require("./config");
 const { execFile } = require("child_process");
 const yts = require("yt-search");
 const axios = require("axios");
+const GIFTED_DLS = require("gifted-dls");
+const gifted = new GIFTED_DLS();
 const { Sticker, StickerTypes } = require("wa-sticker-formatter");
 const os = require("os");
 const SESSION_DIR = path.join(__dirname, "session");
@@ -478,6 +480,62 @@ Prefix: *${p}* | Uptime: *${formatUptime(Date.now() - START_TIME)}*
           await reply("✅ تم تغيير وصف المجموعة.");
           break;
         }
+
+         case "play": {
+  if (!text) {
+    return reply(`🎵 اكتب: ${runtimePrefix}play اسم الأغنية`);
+  }
+
+  try {
+    await reply("🔎 كنقلب على الأغنية...");
+
+    const search = await yts(text);
+    const video = search.videos?.[0];
+
+    if (!video) {
+      return reply("❌ ملقيتش الأغنية.");
+    }
+
+    await reply(
+      `🎵 *${video.title}*\n👤 ${video.author.name}\n⏱️ ${video.timestamp}\n\n⏳ جاري تحميل الصوت...`
+    );
+
+    const result = await gifted.ytmp3(video.url);
+
+    if (!result?.success || !result?.result?.download_url) {
+      return reply("❌ فشل تحميل الأغنية، حاول مرة أخرى.");
+    }
+
+    const audioResponse = await axios.get(
+      result.result.download_url,
+      {
+        responseType: "arraybuffer",
+        timeout: 120000,
+        maxContentLength: 25 * 1024 * 1024
+      }
+    );
+
+    const audioBuffer = Buffer.from(audioResponse.data);
+
+    await sock.sendMessage(
+      from,
+      {
+        audio: audioBuffer,
+        mimetype: "audio/mpeg",
+        fileName: `${video.title}.mp3`,
+        ptt: false
+      },
+      { quoted: msg }
+    );
+
+  } catch (err) {
+    console.error("PLAY ERROR:", err);
+    await reply("❌ وقع مشكل أثناء تحميل الأغنية.");
+  }
+
+  break;
+         }
+         
          case "sticker": {
   const media = quoted?.imageMessage || quoted?.videoMessage;
 
