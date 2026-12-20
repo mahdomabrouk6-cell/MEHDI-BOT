@@ -12,6 +12,8 @@ const path = require("path");
 const config = require("./config");
 const { execFile } = require("child_process");
 const yts = require("yt-search");
+const axios = require("axios");
+const { Sticker, StickerTypes } = require("wa-sticker-formatter");
 const os = require("os");
 const SESSION_DIR = path.join(__dirname, "session");
 const START_TIME = Date.now();
@@ -476,23 +478,34 @@ Prefix: *${p}* | Uptime: *${formatUptime(Date.now() - START_TIME)}*
           await reply("✅ تم تغيير وصف المجموعة.");
           break;
         }
+         case "sticker": {
+  const media = quoted?.imageMessage || quoted?.videoMessage;
 
-        case "sticker":
-        case "s": {
-          const img = msg.message?.imageMessage || quoted?.imageMessage;
-          const vid = msg.message?.videoMessage || quoted?.videoMessage;
-          if (img) {
-            const buf = await downloadMediaBuffer(img, "image");
-            await sock.sendMessage(from, { sticker: buf }, { quoted: msg });
-          } else if (vid) {
-            const buf = await downloadMediaBuffer(vid, "video");
-            await sock.sendMessage(from, { sticker: buf }, { quoted: msg });
-          } else {
-            await reply(`رد على صورة أو فيديو قصير بـ ${runtimePrefix}sticker`);
-          }
-          break;
-        }
+  if (!media) {
+    return reply(`📌 رد على صورة أو فيديو بـ ${runtimePrefix}sticker`);
+  }
 
+  const mediaType = quoted.imageMessage ? "image" : "video";
+  const buffer = await downloadMediaBuffer(media, mediaType);
+
+  const sticker = new Sticker(buffer, {
+    pack: "9oraydis-BOT",
+    author: "9oraydis",
+    type: StickerTypes.FULL,
+    quality: 70
+  });
+
+  const stickerBuffer = await sticker.toBuffer();
+
+  await sock.sendMessage(
+    from,
+    { sticker: stickerBuffer },
+    { quoted: msg }
+  );
+
+  break;
+         }
+         
         case "toimg": {
           const stk = quoted?.stickerMessage;
           if (!stk) return reply(`رد على ملصق بـ ${runtimePrefix}toimg`);
