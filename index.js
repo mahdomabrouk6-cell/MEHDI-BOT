@@ -210,20 +210,6 @@ if (botMode === "self" && !isOwner) return;
     const ownerName = config.owner?.name || process.env.OWNER_NAME || "MEHDI";
     const ownerNum = owners[0] || "";
 
-    let metadata = null;
-    let isAdmin = false;
-    let isBotAdmin = false;
-    if (isGroup) {
-      metadata = await sock.groupMetadata(from).catch(() => null);
-      const participants = metadata?.participants || [];
-      const botNum = normalizeNumber(sock.user.id.split(":")[0]);
-      const adminNums = participants
-        .filter((p) => p.admin === "admin" || p.admin === "superadmin")
-        .map((p) => normalizeNumber(p.id.split("@")[0]));
-      isAdmin = isOwner || adminNums.includes(senderNum);
-      isBotAdmin = adminNums.includes(botNum);
-    }
-
     try {
       switch (command) {
         case "menu":
