@@ -119,7 +119,8 @@ if (!sock.authState.creds.registered && !pairingRequested) {
       pairingRequested = false;
       const botName = config.botname || config.BOT_NAME || "MEHDI-BOT";
       console.log(`✅ تم ربط ${botName} بنجاح!`);
-      const myJid = sock.user.id.split(":")[0] + "@s.whatsapp.net";
+            const myJid = sock.user.id.split(":")[0] + "@s.whatsapp.net";
+
       await sock.sendMessage(myJid, {
         text: `✅ *${botName}* متصل الآن ويعمل بنجاح!\nاكتب *${runtimePrefix}menu* لعرض جميع الأوامر.`
       }).catch(() => {});
@@ -127,13 +128,18 @@ if (!sock.authState.creds.registered && !pairingRequested) {
 
     if (connection === "close") {
       const statusCode = lastDisconnect?.error?.output?.statusCode;
-      const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
-      console.log("⚠️ انقطع الاتصال:", statusCode, "| إعادة المحاولة:", shouldReconnect);
-      if (shouldReconnect) {
-        await delay(3000);
+      const isLoggedOut = statusCode === DisconnectReason.loggedOut;
+
+      console.log("⚠️ انقطع الاتصال:", statusCode);
+
+      if (!isLoggedOut && sock.authState.creds.registered) {
+        console.log("⏳ إعادة الاتصال بعد 5 ثوانٍ...");
+        await delay(5000);
         startBot();
+      } else if (isLoggedOut) {
+        console.log("❌ تم تسجيل الخروج. خاص إعادة الربط.");
       } else {
-        console.log("❌ تم تسجيل الخروج. احذف مجلد session وأعد الربط.");
+        console.log("⛔ الجلسة غير مربوطة. توقف إعادة المحاولة.");
       }
     }
   });
