@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     make \
     g++ \
     ffmpeg \
+    yt-dlp \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
