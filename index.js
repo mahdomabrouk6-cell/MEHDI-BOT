@@ -21,6 +21,9 @@ let pairingRequested = false;
 
 const linkRegex =
   /(https?:\/\/|www\.|chat\.whatsapp\.com\/|wa\.me\/|t\.me\/|discord\.gg\/)/i;
+
+let antiLinkEnabled = String(config.ANTILINK).toLowerCase() === "true";
+
 function formatUptime(ms) {
   const sec = Math.floor(ms / 1000);
   const d = Math.floor(sec / 86400);
@@ -179,7 +182,7 @@ if (isGroup) {
 }
 
 // GLOBAL ANTI-LINK
-if (isGroup && !msg.key.fromMe && linkRegex.test(body)) {
+if (antiLinkEnabled && isGroup && !msg.key.fromMe && linkRegex.test(body)) {
   try {
     const sender = msg.key.participant || senderJid;
     const senderNumCheck = normalizeNumber(sender.split("@")[0]);
@@ -222,7 +225,7 @@ if (botMode === "self" && !isOwner) return;
     const ownerNum = owners[0] || "";
 
     try {
-      switch (command) {
+     switch (command) {
         case "menu":
         case "help": {
         const p = runtimePrefix;
@@ -243,6 +246,7 @@ Prefix: *${p}* | Uptime: *${formatUptime(Date.now() - START_TIME)}*
 👥 *المجموعات:*
 • ${p}groupinfo | ${p}admins | ${p}link | ${p}revoke
 • ${p}tagall [نص] | ${p}hidetag [نص]
+• ${p}antilink [on|off]
 • ${p}kick @منشن | ${p}promote @منشن | ${p}demote @منشن
 • ${p}mute | ${p}unmute | ${p}setname [اسم] | ${p}setdesc [وصف]
 
@@ -265,7 +269,6 @@ Prefix: *${p}* | Uptime: *${formatUptime(Date.now() - START_TIME)}*
           );
           break;
         }
-
         case "ping": {
           const t0 = Date.now();
           await reply("🏓 Pong!");
@@ -525,15 +528,34 @@ Prefix: *${p}* | Uptime: *${formatUptime(Date.now() - START_TIME)}*
           await sock.sendMessage(from, { image: { url }, caption: `🖼️ @${target.split("@")[0]}`, mentions: [target] }, { quoted: msg });
           break;
         }
+          
+case "antilink": {
+  if (!isOwner) return reply("❌ للمالك فقط.");
 
-        case "mode": {
+  const option = (args[0] || "").toLowerCase();
+
+  if (!["on", "off"].includes(option)) {
+    return reply(`اكتب: ${runtimePrefix}antilink on أو off`);
+  }
+
+  antiLinkEnabled = option === "on";
+
+  await reply(
+    antiLinkEnabled
+      ? "✅ تم تفعيل منع الروابط."
+      : "❌ تم إيقاف منع الروابط."
+  );
+  break;
+}
+
+         case "mode": {
           if (!isOwner) return reply("❌ للمالك فقط.");
-          const nextMode = (args[0] || "").toLowerCase();
+         const nextMode = (args[0] || "").toLowerCase();
           if (!["public", "self"].includes(nextMode)) return reply(`اكتب: ${runtimePrefix}mode public أو self`);
           botMode = nextMode;
           await reply(`⚙️ تم تغيير الوضع إلى *${botMode}*`);
           break;
-        }
+         }
 
         case "setprefix": {
           if (!isOwner) return reply("❌ للمالك فقط.");
