@@ -11,6 +11,7 @@ const fs = require("fs");
 const path = require("path");
 const config = require("./config");
 const { execFile } = require("child_process");
+const yts = require("yt-search");
 const SESSION_DIR = path.join(__dirname, "session");
 const START_TIME = Date.now();
 let runtimePrefix = config.PREFIX || ".";
