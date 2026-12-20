@@ -178,7 +178,7 @@ if (isGroup) {
   const botNum = normalizeNumber(sock.user.id.split(":")[0]);
 
   const adminNums = participants
-    .filter(p => p.admin === "admin" || p.admin === "superadmin")
+    .filter(p => Boolean(p.admin))
     .map(p => normalizeNumber(p.id.split("@")[0]));
 
   isAdmin = isOwner || adminNums.includes(senderNum);
