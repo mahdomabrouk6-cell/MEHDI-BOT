@@ -180,11 +180,19 @@ if (isGroup) {
   const adminNums = participants
     .filter(p => Boolean(p.admin))
     .map(p => normalizeNumber(p.id.split("@")[0]));
+    isAdmin = isOwner || adminNums.includes(senderNum);
+isBotAdmin = adminNums.includes(botNum);
 
-  isAdmin = isOwner || adminNums.includes(senderNum);
-  isBotAdmin = adminNums.includes(botNum);
+console.log("ADMIN DEBUG:", {
+  senderNum,
+  botNum,
+  adminNums,
+  participants: participants.map(p => ({
+    id: p.id,
+    admin: p.admin
+  }))
+});
 }
-
 // GLOBAL ANTI-LINK
 if (antiLinkEnabled && isGroup && !msg.key.fromMe && linkRegex.test(body)) {
   try {
