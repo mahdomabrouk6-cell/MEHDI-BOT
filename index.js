@@ -75,38 +75,41 @@ async function startBot() {
   const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
   const { version } = await fetchLatestBaileysVersion();
 
-  const sock = makeWASocket({
-    version,
-    logger: pino({ level: "silent" }),
-    printQRInTerminal: false,
-    browser: ["Ubuntu", "Chrome", "20.0.04"],
-    auth: state,
-  });
+const sock = makeWASocket({
+  version,
+  logger: pino({ level: "silent" }),
+  printQRInTerminal: false,
+  browser: ["Ubuntu", "Chrome", "20.0.04"],
+  auth: state,
+});
+if (!sock.authState.creds.registered && !pairingRequested) {
+  const owners = getOwnerNumbers();
+  const rawNumber = String(owners[0] || "").replace(/\D/g, "");
 
-  if (!sock.authState.creds.registered && !pairingRequested) {
-    const owners = getOwnerNumbers();
-    const rawNumber = owners[0] || "";
-    if (!rawNumber || rawNumber.length < 8) {
-      console.log("❌ أضف OWNER_NUMBER صحيح في Railway Variables (مثال: 2126xxxxxxxx)");
-      return;
-    }
-
-    pairingRequested = true;
-    setTimeout(async () => {
-      try {
-        let code = await sock.requestPairingCode(rawNumber);
-        code = code?.match(/.{1,4}/g)?.join("-") || code;
-        console.log("====================================");
-        console.log("📲 رقم الهاتف:", rawNumber);
-        console.log("🔑 كود الربط (Pairing Code):", code);
-        console.log("👉 WhatsApp > Linked Devices > Link with phone number instead");
-        console.log("====================================");
-      } catch (err) {
-        pairingRequested = false;
-        console.error("❌ خطأ أثناء طلب كود الربط:", err);
-      }
-    }, 3000);
+  if (!rawNumber || rawNumber.length < 8) {
+    console.log("❌ أضف OWNER_NUMBER صحيح في Railway Variables");
+    return;
   }
+
+  pairingRequested = true;
+
+  setTimeout(async () => {
+    try {
+      const code = await sock.requestPairingCode(rawNumber);
+
+      console.log("====================================");
+      console.log("📲 رقم الهاتف:", rawNumber);
+      console.log("🔑 كود الربط:", code.match(/.{1,4}/g)?.join("-") || code);
+      console.log("👉 WhatsApp > Linked Devices > Link with phone number instead");
+      console.log("====================================");
+
+    } catch (err) {
+      console.error("❌ Pairing Error:", err.message || err);
+      pairingRequested = false;
+    }
+  }, 15000);
+}
+
 
   sock.ev.on("creds.update", saveCreds);
 
